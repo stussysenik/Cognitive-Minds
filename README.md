@@ -6,7 +6,7 @@
   </p>
 
   <p>
-    <a href="https://www.cognitivegames.me" target="_blank">View Live Demo</a>
+    <a href="https://cognitivegamess.vercel.app/" target="_blank">View Live Demo</a>
   </p>
 
   <p>
