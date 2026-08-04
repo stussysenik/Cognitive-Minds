@@ -14,18 +14,18 @@ export interface Puzzle {
   options: Symbol[];
 }
 
-const SYMBOLS: Symbol[] = [
-  "➕", "⭕", "△", "⬜", "★", "♦", "🔷", "🌟", "🔶", "🟡", "🟢", "🔺"
-];
+const SYMBOLS: Symbol[] = ["▲", "●", "■", "◆", "★", "✚", "✔", "♥", "▲", "◆", "⬥", "⬩"];
 
 function generateLatinSquare(size: number, symbols: Symbol[]): (Symbol | null)[][] {
   const grid: (Symbol | null)[][] = Array.from({ length: size }, () => Array(size).fill(null));
+
   function isSafe(row: number, col: number, symbol: Symbol): boolean {
     for (let i = 0; i < size; i++) {
       if (grid[row][i] === symbol || grid[i][col] === symbol) return false;
     }
     return true;
   }
+
   function fill(row: number, col: number): boolean {
     if (row === size) return true;
     const nextRow = col === size - 1 ? row + 1 : row;
@@ -39,28 +39,46 @@ function generateLatinSquare(size: number, symbols: Symbol[]): (Symbol | null)[]
     }
     return false;
   }
+
   fill(0, 0);
   return grid;
 }
 
-export function generatePuzzle(gameNumber: number): Puzzle {
-  // 1. Grid size only increases every 10 games (max 8x8)
-  const size = Math.min(3 + Math.floor((gameNumber - 1) / 10), 8);
+// Count how many options would satisfy the target cell (must be exactly 1 for a valid puzzle)
+function countValidAnswersForCell(
+  grid: (Symbol | null)[][],
+  targetCell: { row: number; col: number },
+  availableSymbols: Symbol[],
+): Symbol[] {
+  const size = grid.length;
+  const valid: Symbol[] = [];
+  for (const symbol of availableSymbols) {
+    let ok = true;
+    for (let i = 0; i < size; i++) {
+      if ((grid[targetCell.row][i] !== null && grid[targetCell.row][i] === symbol) ||
+          (grid[i][targetCell.col] !== null && grid[i][targetCell.col] === symbol)) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) valid.push(symbol);
+  }
+  return valid; // must be exactly 1 unique element
+}
 
-  // Shuffle symbols for variety
+export function generatePuzzle(level: number): Puzzle {
+  const size = Math.min(3 + Math.floor((level - 1) / 3), 7);
+
   const shuffledSymbols = [...SYMBOLS].sort(() => Math.random() - 0.5);
   const availableSymbols = shuffledSymbols.slice(0, size);
 
-  // Generate full Latin square
   const grid = generateLatinSquare(size, availableSymbols);
 
-// Blanks DECREASE as size grows: small boards = 50-60% blanks, big boards = 25-35% blanks
-const maxBlankRatio = 0.6; // for smallest boards
-const minBlankRatio = 0.25; // for largest boards
-const blankRatio = maxBlankRatio - (size - 3) * ((maxBlankRatio - minBlankRatio) / (8 - 3));
-const numToRemove = Math.floor(size * size * blankRatio);
+  // Remove blanks (difficulty tuned per category)
+  const blankRatios = [0.55, 0.45, 0.35]; // beginner, intermediate, advanced
+  const tierIdx = level <= 5 ? 0 : level <= 10 ? 1 : 2;
+  const numToRemove = Math.floor(size * size * blankRatios[tierIdx]);
 
-  // Get all cells
   const allCells = [];
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
@@ -68,64 +86,68 @@ const numToRemove = Math.floor(size * size * blankRatio);
     }
   }
 
-  // Randomize cell order & pick blanks
   const shuffledCells = allCells.sort(() => Math.random() - 0.5);
   const emptyCells = shuffledCells.slice(0, numToRemove);
 
-  // Ensure some rows/cols have multiple blanks
-  ensureMultipleBlanks(emptyCells, size);
+  // Pick a target cell that requires multi-step deduction
+  // (target must be in a row/col with multiple blanks)
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const targetCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+    const answer = grid[targetCell.row][targetCell.col]!;
 
-  // Pick one blank as target
-  const targetCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-  const answer = grid[targetCell.row][targetCell.col]!;
+    // Temporarily remove blanks
+    for (const cell of emptyCells) grid[cell.row][cell.col] = null;
 
-  // Remove blanks from grid
-  for (const cell of emptyCells) {
-    grid[cell.row][cell.col] = null;
-  }
+    // Check that the target requires multi-step deduction (row and col each have at least 2 blanks)
+    const rowBlankCount = emptyCells.filter(c => c.row === targetCell.row).length;
+    const colBlankCount = emptyCells.filter(c => c.col === targetCell.col).length;
 
-  // 3. Always generate 4 options (1 correct + 3 plausible distractors)
-  const plausibleDistractors = availableSymbols.filter(
-    s => s !== answer && !isObviouslyWrong(s, grid, targetCell)
-  );
+    // Check uniqueness of answer
+    const validAnswers = countValidAnswersForCell(grid, targetCell, availableSymbols);
+    const isUnique = validAnswers.length === 1 && validAnswers[0] === answer;
 
-  // If not enough plausible distractors, fill with random remaining symbols
-  while (plausibleDistractors.length < 3) {
-    const random = availableSymbols.find(s => s !== answer && !plausibleDistractors.includes(s));
-    if (random) plausibleDistractors.push(random);
-    else break;
-  }
+    // Restore the grid
+    for (const cell of emptyCells) grid[cell.row][cell.col] = null; // already null
 
-  const options = [answer, ...plausibleDistractors.sort(() => Math.random() - 0.5).slice(0, 3)]
-    .sort(() => Math.random() - 0.5);
+    if (rowBlankCount >= 2 && colBlankCount >= 2 && isUnique) {
+      // pick additional distractors that are wrong but plausible
+      const plausibleDistractors: Symbol[] = [];
+      for (const sym of availableSymbols) {
+        if (sym === answer) continue;
+        // is this symbol already present in same row or col? That's an obvious wrong answer
+        let isEasy = false;
+        for (let i = 0; i < size; i++) {
+          if (grid[targetCell.row][i] === sym || grid[i][targetCell.col] === sym) {
+            isEasy = true;
+            break;
+          }
+        }
+        if (!isEasy) plausibleDistractors.push(sym);
+      }
 
-  return { grid, emptyCells, targetCell, answer, options };
-}
+      // Ensure 4 total options
+      while (plausibleDistractors.length < 3) {
+        const r = availableSymbols.find(s => s !== answer && !plausibleDistractors.includes(s));
+        if (r) plausibleDistractors.push(r);
+        else break;
+      }
 
-// Ensure multiple blanks in some rows/columns
-function ensureMultipleBlanks(emptyCells: { row: number; col: number }[], size: number) {
-  const rowCount = Array(size).fill(0);
-  const colCount = Array(size).fill(0);
-  for (const cell of emptyCells) {
-    rowCount[cell.row]++;
-    colCount[cell.col]++;
-  }
-  if (Math.max(...rowCount) < 2 || Math.max(...colCount) < 2) {
-    emptyCells.push({ row: 0, col: 0 }); // force harder deduction
-  }
-}
+      const options = (() => {
+        const set = [answer];
+        for (const d of plausibleDistractors.slice(0, 3)) set.push(d);
+        return set.sort(() => Math.random() - 0.5);
+      })();
 
-// Check if symbol is already in same row/col
-function isObviouslyWrong(symbol: Symbol, grid: (Symbol | null)[][], cell: { row: number; col: number }) {
-  const size = grid.length;
-  for (let i = 0; i < size; i++) {
-    if (grid[cell.row][i] === symbol || grid[i][cell.col] === symbol) {
-      return true;
+      return { grid: grid.map(r => [...r]), emptyCells, targetCell, answer, options };
     }
   }
-  return false;
-}
 
+  // Fallback to first available target cell
+  const targetCell = emptyCells[0];
+  const answer = grid[targetCell.row][targetCell.col]!;
+  for (const cell of emptyCells) grid[cell.row][cell.col] = null;
+  return { grid: grid.map(r => [...r]), emptyCells, targetCell, answer, options: [answer] };
+}
 
 export function checkAnswer(puzzle: Puzzle, symbol: Symbol): boolean {
   return symbol === puzzle.answer;

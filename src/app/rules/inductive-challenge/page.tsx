@@ -3,7 +3,7 @@ import { inductiveChallengeRules } from "@/data/rules";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Inductive Challenge Practice Free 2026 — Capgemini Prep | Blync",
+  title: "Inductive Challenge Practice Free 2026 — Capgemini Prep | Cognitive Minds",
   description: "Master Inductive Challenge for Capgemini cognitive test. Free abstract reasoning practice, pattern tips & expert guide. 1,000+ students prepared. Practice now!",
   keywords: [
     "inductive challenge",

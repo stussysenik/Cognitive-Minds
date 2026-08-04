@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     canonical: `${siteConfig.url}/play/switch-challenge`,
   },
   openGraph: {
-    title: "Switch Challenge | Blync Cognitive Games",
+    title: "Switch Challenge | Cognitive Minds",
     description:
       "Practice Switch Challenge for Capgemini game-based aptitude tests. Symbol permutation puzzles with real exam timing.",
     url: `${siteConfig.url}/play/switch-challenge`,
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: "Switch Challenge — Blync Cognitive Games",
+        alt: "Switch Challenge — Cognitive Minds",
       },
     ],
   },

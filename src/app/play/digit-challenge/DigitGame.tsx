@@ -1,76 +1,86 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Container from "@/components/common/Container";
 import GamePage from "@/components/common/GamePage";
 import { generateDigitProblem, checkAnswer, DigitProblem } from "@/features/digit-challenge/gameLogic";
 import DigitChallengeUI from "@/components/games/DigitGameUI";
+import QuestionSetup from "@/components/common/QuestionSetup";
 import { saveScore } from "@/features/scoring/actions";
-import Image from "next/image";
 
 const TIME_PER_QUESTION = 30;
-const SESSION_TIME = 180;
 const MAX_WRONG = 3;
 
+const CATEGORIES: Record<string, { min: number; max: number }> = {
+  Beginner: { min: 1, max: 2 },
+  Intermediate: { min: 3, max: 5 },
+  Advanced: { min: 6, max: 8 },
+};
+
+function generateLevels(category: string, count: number): number[] {
+  const { min, max } = CATEGORIES[category];
+  return Array.from({ length: count }, () => Math.floor(Math.random() * (max - min + 1)) + min);
+}
+
 export default function DigitGame() {
-  const [level, setLevel] = useState(1);
+  const [phase, setPhase] = useState<"setup" | "playing" | "results">("setup");
+  const [levels, setLevels] = useState<number[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [problem, setProblem] = useState<DigitProblem | null>(null);
   const [userDigits, setUserDigits] = useState<number[]>([]);
   const [isAnswered, setIsAnswered] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [timeLeft, setTimeLeft] = useState(TIME_PER_QUESTION);
-  const [sessionTime, setSessionTime] = useState(SESSION_TIME);
-  const [gameStatus, setGameStatus] = useState<"playing" | "results">("playing");
   const [correctCount, setCorrectCount] = useState(0);
   const [wrongCount, setWrongCount] = useState(0);
   const [isScoreSaved, setIsScoreSaved] = useState(false);
 
   useEffect(() => {
-    if (gameStatus === "results" && !isScoreSaved) {
+    if (phase === "results" && !isScoreSaved) {
       saveScore("digit-challenge", correctCount);
       setIsScoreSaved(true);
     }
-  }, [gameStatus, correctCount, isScoreSaved]);
+  }, [phase, correctCount, isScoreSaved]);
 
   useEffect(() => {
-    if (gameStatus !== "playing") return;
-    const p = generateDigitProblem(level);
+    if (phase !== "playing" || !levels.length) return;
+    const p = generateDigitProblem(levels[currentIndex]);
     setProblem(p);
     setUserDigits([]);
     setIsAnswered(false);
     setIsCorrect(null);
     setTimeLeft(TIME_PER_QUESTION);
-  }, [level, gameStatus]);
+  }, [currentIndex, levels, phase]);
 
   useEffect(() => {
-    if (gameStatus !== "playing" || isAnswered) return;
+    if (phase !== "playing" || isAnswered) return;
     if (timeLeft <= 0) {
-      markWrongAndNext();
+      timeOutWrong();
       return;
     }
     const t = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
     return () => clearTimeout(t);
-  }, [timeLeft, isAnswered, gameStatus]);
+  }, [timeLeft, isAnswered, phase]);
 
-  useEffect(() => {
-    if (gameStatus !== "playing") return;
-    if (sessionTime <= 0) {
-      setGameStatus("results");
-      return;
-    }
-    const t = setTimeout(() => setSessionTime((s) => s - 1), 1000);
-    return () => clearTimeout(t);
-  }, [sessionTime, gameStatus]);
+  const advance = useCallback(() => {
+    setCurrentIndex((i) => {
+      if (i + 1 >= levels.length) {
+        setPhase("results");
+        return i;
+      }
+      return i + 1;
+    });
+  }, [levels.length]);
 
-  const markWrongAndNext = () => {
+  const timeOutWrong = () => {
     setIsAnswered(true);
     setIsCorrect(false);
     setWrongCount((w) => {
       const nw = w + 1;
-      if (nw >= MAX_WRONG) setGameStatus("results");
+      if (nw >= MAX_WRONG) setTimeout(() => setPhase("results"), 900);
       return nw;
     });
-    setTimeout(() => setLevel((l) => l + 1), 900);
+    setTimeout(advance, 900);
   };
 
   const handleDigitClick = (d: number) => {
@@ -96,48 +106,57 @@ export default function DigitGame() {
     } else {
       setWrongCount((w) => {
         const nw = w + 1;
-        if (nw >= MAX_WRONG) setGameStatus("results");
+        if (nw >= MAX_WRONG) setPhase("results");
         return nw;
       });
     }
-    setTimeout(() => {
-      if (gameStatus === "playing") setLevel((l) => l + 1);
-    }, 900);
+    setTimeout(advance, 900);
+  };
+
+  const handleSetup = (category: string, count: number) => {
+    const lvls = generateLevels(category, count);
+    setLevels(lvls);
+    setCurrentIndex(0);
+    setCorrectCount(0);
+    setWrongCount(0);
+    setPhase("playing");
   };
 
   const resetGame = () => {
-    setLevel(1);
+    setPhase("setup");
+    setLevels([]);
+    setCurrentIndex(0);
     setCorrectCount(0);
     setWrongCount(0);
-    setSessionTime(SESSION_TIME);
-    setGameStatus("playing");
-    setIsAnswered(false);
-    setIsCorrect(null);
-    setUserDigits([]);
     setIsScoreSaved(false);
   };
 
   const formatTime = (t: number) =>
     `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 
+  if (phase === "setup") {
+    return (
+      <Container>
+        <QuestionSetup gameName="Digit Challenge" categories={Object.keys(CATEGORIES)} onStart={handleSetup} />
+      </Container>
+    );
+  }
+
   return (
     <div>
-      {/* <div className="fixed inset-0">
-        <Image src="/game.jpg" alt="Background" fill priority className="object-cover" />
-      </div> */}
       <div className="fixed inset-0 -z-0 bg-black/20" />
       <Container>
-        <GamePage title="Digit Challenge" level={level} timer={formatTime(sessionTime)}>
+        <GamePage title="Digit Challenge" level={levels[currentIndex] || 1} timer={formatTime(TIME_PER_QUESTION)}>
           <DigitChallengeUI
             problem={problem}
             userDigits={userDigits}
             timeLeft={timeLeft}
-            sessionTime={sessionTime}
+            sessionTime={TIME_PER_QUESTION}
             isAnswered={isAnswered}
             isCorrect={isCorrect}
             correctCount={correctCount}
             wrongCount={wrongCount}
-            gameStatus={gameStatus}
+            gameStatus={phase === "results" ? "results" : "playing"}
             handleDigitClick={handleDigitClick}
             handleDelete={handleDelete}
             handleSubmit={handleSubmit}

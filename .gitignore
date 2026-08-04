@@ -12,6 +12,7 @@
 
 # system files
 .DS_Store
+Thumbs.db
 
 # build / cache
 *.tsbuildinfo
@@ -22,11 +23,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# SEO / local analysis files
-SEO_*.md
-SEO_*.txt
-SEO_*.MD
-SEO_*.TXT
-
-# specific file (if fixed name)
-SEO_LATEST_ANALYSIS.TXT
+# lockfiles (only package-lock.json is used)
+bun.lock
+bun.lockb
+pnpm-lock.yaml
+yarn.lock

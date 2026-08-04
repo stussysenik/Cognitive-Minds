@@ -38,9 +38,11 @@ export default function HlsVideo({ src, className, style }: HlsVideoProps) {
     const video = videoRef.current;
     if (!video) return;
 
-    let hls: any;
+    let destroyed = false;
+    let hls: import("hls.js").default | null = null;
 
     import('hls.js').then((HlsModule) => {
+      if (destroyed) return;
       const Hls = HlsModule.default;
       if (Hls.isSupported()) {
         hls = new Hls();
@@ -52,6 +54,7 @@ export default function HlsVideo({ src, className, style }: HlsVideoProps) {
     });
 
     return () => {
+      destroyed = true;
       if (hls) hls.destroy();
     };
   }, [src, isVisible]);

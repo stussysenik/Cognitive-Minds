@@ -12,6 +12,7 @@ interface MotionChallengeUIProps {
     correct: number;
     wrong: number;
     resetGame: () => void;
+    indices?: number[];
 }
 
 const MotionChallengeUI: React.FC<MotionChallengeUIProps> = ({
@@ -22,10 +23,10 @@ const MotionChallengeUI: React.FC<MotionChallengeUIProps> = ({
     correct,
     wrong,
     resetGame,
+    indices,
 }) => {
-    // Shuffle level order once on mount so every session feels different
     const [levelSequence] = useState<number[]>(() =>
-        shuffleLevelIndices(motionLevels.length)
+        indices && indices.length > 0 ? indices : shuffleLevelIndices(motionLevels.length)
     );
 
     const actualIndex = levelSequence[levelIndex % levelSequence.length];

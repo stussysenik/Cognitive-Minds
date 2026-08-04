@@ -3,7 +3,6 @@
 import React, { useEffect, useRef } from "react";
 import { Puzzle, Symbol as GameSymbol } from "@/types/game";
 import ResultCard from "../common/Result";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, XCircle, Timer } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -35,7 +34,6 @@ const DeductiveChallengeUI: React.FC<DeductiveChallengeUIProps> = ({
   wrong,
   resetGame,
 }) => {
-  const router = useRouter();
   const { play } = useGameSounds();
   const prevAnswered = useRef(false);
   const prevStatus = useRef(gameStatus);
@@ -70,7 +68,6 @@ const DeductiveChallengeUI: React.FC<DeductiveChallengeUIProps> = ({
           correct={correct}
           wrong={wrong}
           resetGame={resetGame}
-          onCheckRank={() => router.push("/leaderboard")}
         />
       ) : (
         <>

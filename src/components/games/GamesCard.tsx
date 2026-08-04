@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { gameCards } from "@/data/GamesData";
 import { cn } from "@/lib/utils";
-import { ArrowRight, Shuffle, Hash, Brain, MoveRight, Eye, Grid2X2, Lock, Zap } from "lucide-react";
+import { ArrowRight, Shuffle, Hash, Brain, MoveRight, Eye, Grid2X2 } from "lucide-react";
 
 const GAME_META: Record<number, { icon: React.ReactNode }> = {
   1: { icon: <Shuffle className="w-5 h-5" /> },

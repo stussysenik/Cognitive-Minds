@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { siteConfig, gamesConfig } from "@/config/site";
-import GamesHubClient from "@/components/games/GamesHubClient";
+import Link from "next/link";
+import GamesCard from "@/components/games/GamesCard";
 
 export const metadata: Metadata = {
   title: "Free Cognitive Games Online — Brain Training & Aptitude Practice",
@@ -10,13 +11,12 @@ export const metadata: Metadata = {
     "free cognitive games online",
     "memory games online free",
     "brain training games",
-    "IQ test online free",
     "placement aptitude games",
     "capgemini game practice",
   ],
   alternates: { canonical: `${siteConfig.url}/games` },
   openGraph: {
-    title: "Free Cognitive Games Online | Blync",
+    title: "Free Cognitive Games Online | Cognitive Minds",
     description:
       "Play free cognitive games for Capgemini & Cognizant placement prep. Memory, deductive, pattern games.",
     url: `${siteConfig.url}/games`,
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: "Blync — Free Cognitive Games Online",
+        alt: "Cognitive Minds — Free Cognitive Games Online",
       },
     ],
   },
@@ -58,7 +58,7 @@ const breadcrumbSchema = {
 
 export default function GamesHubPage() {
   return (
-    <>
+    <main className="max-w-6xl mx-auto px-4 py-12 mt-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
@@ -67,7 +67,27 @@ export default function GamesHubPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <GamesHubClient />
-    </>
+      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground mb-10">
+        <ol className="flex items-center gap-1.5">
+          <li>
+            <Link href="/" className="hover:text-foreground transition-colors">
+              Home
+            </Link>
+          </li>
+          <li aria-hidden className="text-border">/</li>
+          <li className="text-foreground font-medium">Games</li>
+        </ol>
+      </nav>
+      <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-5 leading-[1.1]">
+        Cognitive Games
+      </h1>
+      <p className="relative text-sm text-muted-foreground max-w-xl leading-relaxed mb-10">
+        Practice all{" "}
+        <span className="text-foreground font-semibold">{gamesConfig.length} cognitive games</span>{" "}
+        used in Capgemini & Cognizant game-based aptitude rounds.
+        Free online, no download. Each game matches the real assessment format.
+      </p>
+      <GamesCard />
+    </main>
   );
 }

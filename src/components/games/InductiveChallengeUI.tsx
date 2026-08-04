@@ -158,7 +158,6 @@ export default function InductiveChallengeUI({
   correct,
   wrong,
   resetGame,
-  level,
 }: Props) {
   const { play } = useGameSounds();
   const prevAnswered = useRef(false);

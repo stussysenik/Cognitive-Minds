@@ -3,7 +3,6 @@
 import React, { useEffect, useRef } from "react";
 import { SwitchPuzzle } from "@/features/switch-challenge/gameLogic";
 import ResultCard from "../common/Result";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import { CheckCircle2, XCircle, Timer } from "lucide-react";
@@ -35,7 +34,6 @@ const SwitchChallengeUI: React.FC<Props> = ({
   resetGame,
   wrong,
 }) => {
-  const router = useRouter();
   const { play } = useGameSounds();
   const prevAnswered = useRef(false);
   const prevStatus = useRef(gameStatus);
@@ -73,7 +71,6 @@ const SwitchChallengeUI: React.FC<Props> = ({
           correct={correct}
           wrong={wrong}
           resetGame={resetGame}
-          onCheckRank={() => router.push("/leaderboard")}
         />
       ) : (
         <>

@@ -1,5 +1,5 @@
-// Blync Service Worker — enables PWA install + offline caching
-const CACHE_NAME = "blync-v1";
+// Cognitive Minds Service Worker — enables PWA install + offline caching
+const CACHE_NAME = "cognitive-minds-v1";
 
 // Core shell assets to pre-cache for offline support
 const PRECACHE_URLS = ["/", "/icon-192.png", "/icon-512.png"];

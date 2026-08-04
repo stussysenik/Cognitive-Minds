@@ -1,6 +1,6 @@
 {
-  "name": "Blync — Game-Based Aptitude Practice",
-  "short_name": "Blync",
+  "name": "Cognitive Minds — Game-Based Aptitude Practice",
+  "short_name": "Cognitive Minds",
   "description": "Free game-based aptitude practice for Capgemini & Cognizant placements. Play Switch, Digit, Grid, Motion, Inductive & Deductive challenges.",
   "start_url": "/",
   "display": "standalone",

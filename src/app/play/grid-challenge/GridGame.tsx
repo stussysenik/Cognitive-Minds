@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import Container from '@/components/common/Container';
 import GamePage from '@/components/common/GamePage';
 import GridChallengeUI, { type GridPhase } from '@/components/games/GridChallengeUI';
+import QuestionSetup from '@/components/common/QuestionSetup';
 import {
   generateDots,
   generateSymmetryChallenge,
@@ -15,27 +16,36 @@ import { saveScore } from '@/features/scoring/actions';
 
 const MAX_LIVES = 3;
 
+const CATEGORIES: Record<string, { min: number; max: number }> = {
+  Beginner: { min: 1, max: 3 },
+  Intermediate: { min: 4, max: 7 },
+  Advanced: { min: 8, max: 15 },
+};
+
+function generateLevels(category: string, count: number): number[] {
+  const { min, max } = CATEGORIES[category];
+  return Array.from({ length: count }, () => Math.floor(Math.random() * (max - min + 1)) + min);
+}
+
 interface GameState {
   phase: GridPhase;
   level: number;
   lives: number;
   score: number;
-  // Dot field
+  levelSequence: number[];
+  levelIndex: number;
   dots: GridDot[];
   memoryDotIds: number[];
   blinkDotId: number | null;
   currentDotIndex: number;
   dotsToRemember: number;
-  // Symmetry
   symmetryChallenge: SymmetryChallenge | null;
   symmetryTimeLeft: number;
   symmetryTimeMax: number;
   symmetryAnswered: boolean;
   lastSymmetryCorrect: boolean | null;
-  // Recall
   recallClicks: number[];
   recallShake: boolean;
-  // Stats
   symCorrect: number;
   symWrong: number;
   streak: number;
@@ -55,6 +65,8 @@ function initialState(): GameState {
     level: 1,
     lives: MAX_LIVES,
     score: 0,
+    levelSequence: [],
+    levelIndex: 0,
     dots: [],
     memoryDotIds: [],
     blinkDotId: null,
@@ -74,10 +86,10 @@ function initialState(): GameState {
 }
 
 export default function GridGame() {
+  const [pagePhase, setPagePhase] = useState<'setup' | 'playing'>('setup');
   const [state, setState] = useState<GameState>(initialState);
   const scoreSavedRef = useRef(false);
 
-  // ── Save score when game ends ──────────────────────────────────────────────
   useEffect(() => {
     if (state.phase === 'results' && !scoreSavedRef.current) {
       scoreSavedRef.current = true;
@@ -85,7 +97,6 @@ export default function GridGame() {
     }
   }, [state.phase, state.score]);
 
-  // ── Blinking → Symmetry transition ────────────────────────────────────────
   useEffect(() => {
     if (state.phase !== 'blinking') return;
     const cfg = getLevelConfig(state.level);
@@ -106,11 +117,9 @@ export default function GridGame() {
     return () => clearTimeout(t);
   }, [state.phase, state.level, state.currentDotIndex]);
 
-  // ── Symmetry countdown ─────────────────────────────────────────────────────
   useEffect(() => {
     if (state.phase !== 'symmetry' || state.symmetryAnswered) return;
     if (state.symmetryTimeLeft <= 0) {
-      // Timed out — skip symmetry, no score change, advance
       setState((s) => ({ ...s, symmetryAnswered: true, lastSymmetryCorrect: null }));
       return;
     }
@@ -121,11 +130,9 @@ export default function GridGame() {
     return () => clearTimeout(t);
   }, [state.phase, state.symmetryAnswered, state.symmetryTimeLeft]);
 
-  // ── Symmetry answered → advance to next dot or recall ─────────────────────
   useEffect(() => {
     if (state.phase !== 'symmetry' || !state.symmetryAnswered) return;
 
-    // Show feedback for 600ms (or 0ms for timeout), then advance
     const delay = state.lastSymmetryCorrect !== null ? 650 : 0;
     const t = setTimeout(() => {
       setState((s) => {
@@ -134,11 +141,9 @@ export default function GridGame() {
         const timeMax = Math.round(cfg.symmetryDisplayMs / 1000);
 
         if (nextIndex >= s.dotsToRemember) {
-          // All dots shown — move to recall
           return { ...s, phase: 'recall', currentDotIndex: nextIndex };
         }
 
-        // Show next blinking dot
         return {
           ...s,
           phase: 'blinking',
@@ -154,27 +159,41 @@ export default function GridGame() {
     return () => clearTimeout(t);
   }, [state.phase, state.symmetryAnswered, state.lastSymmetryCorrect]);
 
-  // ── Start game ─────────────────────────────────────────────────────────────
-  const handleStart = useCallback(() => {
+  const handleSetup = (category: string, count: number) => {
+    const lvls = generateLevels(category, count);
+    const firstLevel = lvls[0];
     scoreSavedRef.current = false;
-    const { dots, memoryDotIds, cfg } = makeLevelDots(1);
-    const timeMax = Math.round(cfg.symmetryDisplayMs / 1000);
     setState({
       ...initialState(),
-      phase: 'blinking',
-      level: 1,
-      lives: MAX_LIVES,
-      dots,
-      memoryDotIds,
-      blinkDotId: memoryDotIds[0],
-      currentDotIndex: 0,
-      dotsToRemember: cfg.dotsToRemember,
-      symmetryTimeLeft: timeMax,
-      symmetryTimeMax: timeMax,
+      phase: 'start',
+      levelSequence: lvls,
+      levelIndex: 0,
+      level: firstLevel,
+    });
+    setPagePhase('playing');
+  };
+
+  const handleStart = useCallback(() => {
+    setState((s) => {
+      const { dots, memoryDotIds, cfg } = makeLevelDots(s.level);
+      const timeMax = Math.round(cfg.symmetryDisplayMs / 1000);
+      return {
+        ...s,
+        phase: 'blinking',
+        lives: MAX_LIVES,
+        dots,
+        memoryDotIds,
+        blinkDotId: memoryDotIds[0],
+        currentDotIndex: 0,
+        dotsToRemember: cfg.dotsToRemember,
+        symmetryTimeLeft: timeMax,
+        symmetryTimeMax: timeMax,
+        recallClicks: [],
+        recallShake: false,
+      };
     });
   }, []);
 
-  // ── Symmetry answer ────────────────────────────────────────────────────────
   const handleAnswer = useCallback(
     (isSymmetric: boolean) => {
       setState((s) => {
@@ -194,7 +213,6 @@ export default function GridGame() {
     []
   );
 
-  // ── Dot recall click ───────────────────────────────────────────────────────
   const handleDotClick = useCallback((dotId: number) => {
     setState((s) => {
       if (s.phase !== 'recall') return s;
@@ -206,16 +224,20 @@ export default function GridGame() {
         const scoreGain = levelComplete ? 10 * s.dotsToRemember : 10;
 
         if (levelComplete) {
-          // Schedule level advance after brief celebration
           setTimeout(() => {
             setState((prev) => {
-              const newLevel = prev.level + 1;
-              const { dots, memoryDotIds, cfg } = makeLevelDots(newLevel);
+              const nextIdx = prev.levelIndex + 1;
+              if (nextIdx >= prev.levelSequence.length) {
+                return { ...prev, recallClicks: [], phase: 'results', levelIndex: nextIdx };
+              }
+              const nextLevel = prev.levelSequence[nextIdx];
+              const { dots, memoryDotIds, cfg } = makeLevelDots(nextLevel);
               const timeMax = Math.round(cfg.symmetryDisplayMs / 1000);
               return {
                 ...prev,
                 phase: 'blinking',
-                level: newLevel,
+                level: nextLevel,
+                levelIndex: nextIdx,
                 dots,
                 memoryDotIds,
                 blinkDotId: memoryDotIds[0],
@@ -235,27 +257,23 @@ export default function GridGame() {
         return { ...s, recallClicks: newClicks, score: s.score + scoreGain };
       }
 
-      // Wrong dot
       const newLives = s.lives - 1;
       if (newLives <= 0) {
-        // Game over after shake animation
         setTimeout(() => setState((prev) => ({ ...prev, recallShake: false, phase: 'results' })), 500);
         return { ...s, recallShake: true, lives: 0, score: Math.max(0, s.score - 5), streak: 0 };
       }
 
-      // Lose a life, reset recall attempt
       setTimeout(() => setState((prev) => ({ ...prev, recallShake: false, recallClicks: [] })), 500);
       return { ...s, recallShake: true, lives: newLives, score: Math.max(0, s.score - 5), streak: 0 };
     });
   }, []);
 
-  // ── Reset ──────────────────────────────────────────────────────────────────
   const handleReset = useCallback(() => {
     scoreSavedRef.current = false;
+    setPagePhase('setup');
     setState(initialState());
   }, []);
 
-  // ── Render ─────────────────────────────────────────────────────────────────
   const timerLabel =
     state.phase === 'blinking'
       ? `Memorize • Dot ${state.currentDotIndex + 1}/${state.dotsToRemember}`
@@ -264,6 +282,14 @@ export default function GridGame() {
       : state.phase === 'recall'
       ? 'Recall Sequence'
       : '—';
+
+  if (pagePhase === 'setup') {
+    return (
+      <Container>
+        <QuestionSetup gameName="Grid Challenge" categories={Object.keys(CATEGORIES)} onStart={handleSetup} />
+      </Container>
+    );
+  }
 
   return (
     <Container>
@@ -278,7 +304,6 @@ export default function GridGame() {
           lives={state.lives}
           score={state.score}
           dots={state.dots}
-          memoryDotIds={state.memoryDotIds}
           blinkDotId={state.blinkDotId}
           currentDotIndex={state.currentDotIndex}
           dotsToRemember={state.dotsToRemember}

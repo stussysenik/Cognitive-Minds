@@ -1,67 +1,77 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { generatePuzzle, checkAnswer, Puzzle, Symbol as GameSymbol } from "@/features/deductive-challenge/gameLogic";
 import Container from "@/components/common/Container";
 import GamePage from "@/components/common/GamePage";
 import DeductiveChallengeUI from "@/components/games/DeductiveChallengeUI";
+import QuestionSetup from "@/components/common/QuestionSetup";
 import { saveScore } from "@/features/scoring/actions";
-import Image from "next/image";
 
 const TIME_PER_QUESTION = 20;
-const SESSION_TIME = 180;
+
+const CATEGORIES: Record<string, { min: number; max: number }> = {
+  Beginner: { min: 1, max: 5 },
+  Intermediate: { min: 6, max: 10 },
+  Advanced: { min: 11, max: 15 },
+};
+
+function generateLevels(category: string, count: number): number[] {
+  const { min, max } = CATEGORIES[category];
+  return Array.from({ length: count }, () => Math.floor(Math.random() * (max - min + 1)) + min);
+}
 
 export default function DeductiveGame() {
-  const [level, setLevel] = useState<number>(1);
-  const [correct, setCorrect] = useState<number>(0);
-  const [wrong, setWrong] = useState<number>(0);
+  const [phase, setPhase] = useState<"setup" | "playing" | "results">("setup");
+  const [levels, setLevels] = useState<number[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [correct, setCorrect] = useState(0);
+  const [wrong, setWrong] = useState(0);
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [selected, setSelected] = useState<GameSymbol | null>(null);
-  const [isAnswered, setIsAnswered] = useState<boolean>(false);
+  const [isAnswered, setIsAnswered] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
-  const [timeLeft, setTimeLeft] = useState<number>(TIME_PER_QUESTION);
-  const [sessionTime, setSessionTime] = useState<number>(SESSION_TIME);
-  const [gameStatus, setGameStatus] = useState<"playing" | "results">("playing");
-  const [isScoreSaved, setIsScoreSaved] = useState<boolean>(false);
+  const [timeLeft, setTimeLeft] = useState(TIME_PER_QUESTION);
+  const [isScoreSaved, setIsScoreSaved] = useState(false);
 
   useEffect(() => {
-    if (gameStatus === "results" && !isScoreSaved) {
+    if (phase === "results" && !isScoreSaved) {
       saveScore("deductive-challenge", correct);
       setIsScoreSaved(true);
     }
-  }, [gameStatus, correct, isScoreSaved]);
+  }, [phase, correct, isScoreSaved]);
 
   useEffect(() => {
-    const newPuzzle = generatePuzzle(level);
-    setPuzzle(newPuzzle);
+    if (phase !== "playing" || !levels.length) return;
+    setPuzzle(generatePuzzle(levels[currentIndex]));
     setSelected(null);
     setIsAnswered(false);
     setIsCorrect(null);
     setTimeLeft(TIME_PER_QUESTION);
-  }, [level]);
+  }, [currentIndex, levels, phase]);
 
   useEffect(() => {
-    if (gameStatus !== "playing" || isAnswered) return;
+    if (phase !== "playing" || isAnswered) return;
     if (timeLeft <= 0) {
       setIsAnswered(true);
       setIsCorrect(false);
       setWrong((w) => w + 1);
-      setTimeout(() => setLevel((l) => l + 1), 1200);
+      setTimeout(advanceToNext, 1200);
       return;
     }
     const t = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
     return () => clearTimeout(t);
-  }, [timeLeft, isAnswered, gameStatus]);
+  }, [timeLeft, isAnswered, phase]);
 
-  useEffect(() => {
-    if (gameStatus !== "playing") return;
-    if (sessionTime <= 0) {
-      setGameStatus("results");
-      return;
-    }
-    const t = setTimeout(() => setSessionTime((t) => t - 1), 1000);
-    return () => clearTimeout(t);
-  }, [sessionTime, gameStatus]);
+  const advanceToNext = useCallback(() => {
+    setCurrentIndex((i) => {
+      if (i + 1 >= levels.length) {
+        setPhase("results");
+        return i;
+      }
+      return i + 1;
+    });
+  }, [levels.length]);
 
   const handleSelect = (symbol: GameSymbol) => {
     if (isAnswered || !puzzle) return;
@@ -71,29 +81,43 @@ export default function DeductiveGame() {
     setIsAnswered(true);
     if (correctAns) setCorrect((c) => c + 1);
     else setWrong((w) => w + 1);
-    setTimeout(() => setLevel((l) => l + 1), 1200);
+    setTimeout(advanceToNext, 1200);
+  };
+
+  const handleSetup = (category: string, count: number) => {
+    const lvls = generateLevels(category, count);
+    setLevels(lvls);
+    setCurrentIndex(0);
+    setCorrect(0);
+    setWrong(0);
+    setPhase("playing");
   };
 
   const resetGame = () => {
-    setLevel(1);
+    setPhase("setup");
+    setLevels([]);
+    setCurrentIndex(0);
     setCorrect(0);
     setWrong(0);
-    setSessionTime(SESSION_TIME);
-    setGameStatus("playing");
     setIsScoreSaved(false);
   };
 
   const formatTime = (t: number) =>
     `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 
+  if (phase === "setup") {
+    return (
+      <Container>
+        <QuestionSetup gameName="Deductive Challenge" categories={Object.keys(CATEGORIES)} onStart={handleSetup} />
+      </Container>
+    );
+  }
+
   return (
     <div>
-      {/* <div className="fixed inset-0">
-        <Image src="/game.jpg" alt="Background" fill priority className="object-cover" />
-      </div> */}
       <div className="fixed inset-0 -z-0 bg-black/20" />
       <Container>
-        <GamePage title="Deductive Challenge" level={level} timer={formatTime(sessionTime)}>
+        <GamePage title="Deductive Challenge" level={levels[currentIndex] || 1} timer={formatTime(TIME_PER_QUESTION)}>
           <DeductiveChallengeUI
             puzzle={puzzle}
             isAnswered={isAnswered}
@@ -101,11 +125,11 @@ export default function DeductiveGame() {
             selected={selected}
             handleSelect={handleSelect}
             timeLeft={timeLeft}
-            gameStatus={gameStatus}
+            gameStatus={phase === "results" ? "results" : "playing"}
             correct={correct}
             wrong={wrong}
             resetGame={resetGame}
-            level={level}
+            level={levels[currentIndex] || 1}
           />
         </GamePage>
       </Container>

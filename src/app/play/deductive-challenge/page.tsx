@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     canonical: `${siteConfig.url}/play/deductive-challenge`,
   },
   openGraph: {
-    title: "Deductive Challenge | Blync Cognitive Games",
+    title: "Deductive Challenge | Cognitive Minds",
     description:
       "Practice Deductive Challenge for Capgemini placement tests. Symbol logic puzzles with 20-second timers.",
     url: `${siteConfig.url}/play/deductive-challenge`,
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: "Deductive Challenge — Blync Cognitive Games",
+        alt: "Deductive Challenge — Cognitive Minds",
       },
     ],
   },

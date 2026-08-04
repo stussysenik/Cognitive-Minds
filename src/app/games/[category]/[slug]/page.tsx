@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonicalUrl = `${siteConfig.url}/games/${game.category}/${game.slug}`;
 
   return {
-    title: `${game.headline} | Blync`,
+    title: `${game.headline} | Cognitive Minds`,
     description: game.description,
     keywords: [...game.keywords, "free", "online", "cognitive", "brain training"],
     alternates: { canonical: canonicalUrl },
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           url: siteConfig.ogImage,
           width: 1200,
           height: 630,
-          alt: `${game.name} — Blync Cognitive Games`,
+          alt: `${game.name} — Cognitive Minds`,
         },
       ],
     },
@@ -128,14 +128,13 @@ export default async function GameSeoPage({ params }: Props) {
         <section className="mb-12 prose prose-sm max-w-none dark:prose-invert">
           <h2>What is {game.name}?</h2>
           <p>
-            {game.name} is a free online {category} game designed to train your{" "}
-            {category === "memory" ? "working memory and recall" : "cognitive flexibility and reasoning"}{" "}
-            skills. It closely mirrors the format used in Capgemini and Cognizant game-based
-            aptitude tests, making it ideal for 2025 placement preparation.
+            {game.name} is a free online {category} game designed to train your cognitive
+            flexibility and reasoning skills. It closely mirrors the format used in Capgemini
+            and Cognizant game-based aptitude tests, making it ideal for placement preparation.
           </p>
           <p>
             You can play {game.name} directly in your browser — no download, no app installation
-            required. The game is completely free and accessible after a quick sign-in.
+            required. The game is completely free and requires no sign-in.
           </p>
         </section>
 

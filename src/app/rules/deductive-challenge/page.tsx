@@ -3,7 +3,7 @@ import { deductiveChallengeRules } from "@/data/rules";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Deductive Challenge Practice Free 2026 — Capgemini Prep | Blync",
+  title: "Deductive Challenge Practice Free 2026 — Capgemini Prep | Cognitive Minds",
   description: "Master Deductive Challenge for Capgemini cognitive test. Free practice games, logic reasoning tips & complete guide. Improve deductive thinking fast. Start now!",
   keywords: [
     "deductive challenge",

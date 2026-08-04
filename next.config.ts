@@ -103,7 +103,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/memorygames",
-        destination: "/games/memory",
+        destination: "/games/cognitive",
         permanent: true,
       },
     ];

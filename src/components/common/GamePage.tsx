@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import Music from "./music";
-import { Trophy } from "lucide-react";
 
 interface GamePageProps {
   title: string;
@@ -46,7 +45,7 @@ const GamePage: React.FC<GamePageProps> = ({
               </div>
             </div>
 
-            {/* Right: Extra + Timer + Rank */}
+            {/* Right: Extra + Timer */}
             <div className="flex items-center gap-2.5 shrink-0">
               {extraHeaderContent && (
                 <div className="hidden sm:block">{extraHeaderContent}</div>
@@ -58,14 +57,6 @@ const GamePage: React.FC<GamePageProps> = ({
                 </span>
                 <span className="text-base font-black font-mono tabular-nums leading-none">{timer}</span>
               </div>
-
-              <Link
-                href="/leaderboard"
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/15 hover:border-amber-400/35 transition-all duration-200"
-              >
-                <Trophy className="w-3.5 h-3.5 text-amber-400" />
-                <span className="text-xs font-bold text-amber-300 hidden xs:block">Rank</span>
-              </Link>
             </div>
           </div>
 
@@ -91,10 +82,11 @@ const GamePage: React.FC<GamePageProps> = ({
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             {[
-              { href: "/games/cognitive",     label: "Capgemini Assessments" },
-              { href: "/cognizant-games",      label: "Cognizant GenC Prep" },
-              { href: "/rules/switch-challenge", label: "Switch Guide" },
-              { href: "/play/grid-challenge",  label: "Grid Challenge" },
+              { href: "/games",                  label: "All Games" },
+              { href: "/rules/switch-challenge",  label: "Switch Guide" },
+              { href: "/rules/grid-challenge",   label: "Grid Guide" },
+              { href: "/play/inductive-challenge", label: "Inductive" },
+              { href: "/play/deductive-challenge", label: "Deductive" },
             ].map(({ href, label }) => (
               <Link
                 key={href}

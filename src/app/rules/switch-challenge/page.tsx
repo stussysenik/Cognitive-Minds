@@ -3,7 +3,7 @@ import { SwitchChallengeRules } from "@/data/rules";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Switch Challenge Practice Free 2026 — Capgemini Test Prep | Blync",
+  title: "Switch Challenge Practice Free 2026 — Capgemini Test Prep | Cognitive Minds",
   description: "Master Switch Challenge for Capgemini cognitive test. Free practice games, pattern recognition tips & expert strategies. 1,000+ students prepared. Practice unlimited!",
   keywords: [
     "switch challenge",

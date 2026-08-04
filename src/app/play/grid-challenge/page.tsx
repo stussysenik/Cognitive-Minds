@@ -3,14 +3,14 @@ import { siteConfig } from "@/config/site";
 import GridGame from "./GridGame";
 
 export const metadata: Metadata = {
-  title: "Grid Challenge — Capgemini Memory & Symmetry Game | Blync",
+  title: "Grid Challenge — Capgemini Memory & Symmetry Game | Cognitive Minds",
   description:
     "Practice Grid Challenge for Capgemini placement tests. Memorize dot positions, solve symmetry puzzles, and recall sequences. Free, no signup required.",
   alternates: {
     canonical: `${siteConfig.url}/play/grid-challenge`,
   },
   openGraph: {
-    title: "Grid Challenge | Blync Cognitive Games",
+    title: "Grid Challenge | Cognitive Minds",
     description:
       "Memory + symmetry game for Capgemini aptitude tests. Blink, decide, recall.",
     url: `${siteConfig.url}/play/grid-challenge`,
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
         url: `${siteConfig.url}/og-logo.png`,
         width: 1200,
         height: 630,
-        alt: "Grid Challenge — Blync Cognitive Games",
+        alt: "Grid Challenge — Cognitive Minds",
       },
     ],
   },

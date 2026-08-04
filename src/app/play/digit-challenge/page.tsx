@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     canonical: `${siteConfig.url}/play/digit-challenge`,
   },
   openGraph: {
-    title: "Digit Challenge | Blync Cognitive Games",
+    title: "Digit Challenge | Cognitive Minds",
     description:
       "Practice Digit Challenge for Capgemini & Cognizant placement tests. Number sequence puzzles with 30-second timers and live scoring.",
     url: `${siteConfig.url}/play/digit-challenge`,
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: "Digit Challenge — Blync Cognitive Games",
+        alt: "Digit Challenge — Cognitive Minds",
       },
     ],
   },

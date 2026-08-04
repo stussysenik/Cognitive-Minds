@@ -3,7 +3,6 @@
 import React, { useEffect, useRef } from "react";
 import { DigitProblem } from "@/features/digit-challenge/gameLogic";
 import ResultCard from "../common/Result";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, XCircle, Timer, Delete } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -39,7 +38,6 @@ export default function DigitChallengeUI({
   handleSubmit,
   resetGame,
 }: Props) {
-  const router = useRouter();
   const { play } = useGameSounds();
   const prevAnswered = useRef(false);
   const prevStatus = useRef(gameStatus);
@@ -69,7 +67,6 @@ export default function DigitChallengeUI({
           correct={correctCount}
           wrong={wrongCount}
           resetGame={resetGame}
-          onCheckRank={() => router.push("/leaderboard")}
         />
       </div>
     );

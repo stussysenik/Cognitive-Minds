@@ -1,18 +1,31 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { generatePuzzle, checkAnswer, InductivePuzzle } from "@/features/inductive-challenge/gameLogic";
 import Container from "@/components/common/Container";
 import GamePage from "@/components/common/GamePage";
 import InductiveChallengeUI from "@/components/games/InductiveChallengeUI";
+import QuestionSetup from "@/components/common/QuestionSetup";
 import { formatTime } from "@/lib/gameUtils";
 import { saveScore } from "@/features/scoring/actions";
 
 const TIME_PER_QUESTION = 30;
-const SESSION_TIME = 180;
+
+const CATEGORIES: Record<string, { min: number; max: number }> = {
+  Beginner: { min: 1, max: 4 },
+  Intermediate: { min: 5, max: 9 },
+  Advanced: { min: 10, max: 14 },
+};
+
+function generateLevels(category: string, count: number): number[] {
+  const { min, max } = CATEGORIES[category];
+  return Array.from({ length: count }, () => Math.floor(Math.random() * (max - min + 1)) + min);
+}
 
 export default function InductiveGame() {
-  const [level, setLevel] = useState(1);
+  const [phase, setPhase] = useState<"setup" | "playing" | "results">("setup");
+  const [levels, setLevels] = useState<number[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [wrong, setWrong] = useState(0);
   const [puzzle, setPuzzle] = useState<InductivePuzzle | null>(null);
@@ -20,49 +33,46 @@ export default function InductiveGame() {
   const [isAnswered, setIsAnswered] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [timeLeft, setTimeLeft] = useState(TIME_PER_QUESTION);
-  const [sessionTime, setSessionTime] = useState(SESSION_TIME);
-  const [gameStatus, setGameStatus] = useState<"playing" | "results">("playing");
   const [isScoreSaved, setIsScoreSaved] = useState(false);
 
   useEffect(() => {
-    if (gameStatus === "results" && !isScoreSaved) {
+    if (phase === "results" && !isScoreSaved) {
       saveScore("inductive-challenge", correct);
       setIsScoreSaved(true);
     }
-  }, [gameStatus, correct, isScoreSaved]);
+  }, [phase, correct, isScoreSaved]);
 
   useEffect(() => {
-    setPuzzle(generatePuzzle(level));
+    if (phase !== "playing" || !levels.length) return;
+    setPuzzle(generatePuzzle(levels[currentIndex]));
     setSelected(null);
     setIsAnswered(false);
     setIsCorrect(null);
     setTimeLeft(TIME_PER_QUESTION);
-  }, [level]);
+  }, [currentIndex, levels, phase]);
 
-  // Per-question countdown
   useEffect(() => {
-    if (gameStatus !== "playing" || isAnswered) return;
+    if (phase !== "playing" || isAnswered) return;
     if (timeLeft <= 0) {
       setIsAnswered(true);
       setIsCorrect(false);
       setWrong((w) => w + 1);
-      setTimeout(() => setLevel((l) => l + 1), 1800);
+      setTimeout(advanceToNext, 1800);
       return;
     }
     const t = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
     return () => clearTimeout(t);
-  }, [timeLeft, isAnswered, gameStatus]);
+  }, [timeLeft, isAnswered, phase]);
 
-  // Session countdown
-  useEffect(() => {
-    if (gameStatus !== "playing") return;
-    if (sessionTime <= 0) {
-      setGameStatus("results");
-      return;
-    }
-    const t = setTimeout(() => setSessionTime((t) => t - 1), 1000);
-    return () => clearTimeout(t);
-  }, [sessionTime, gameStatus]);
+  const advanceToNext = useCallback(() => {
+    setCurrentIndex((i) => {
+      if (i + 1 >= levels.length) {
+        setPhase("results");
+        return i;
+      }
+      return i + 1;
+    });
+  }, [levels.length]);
 
   const handleSelect = (index: number) => {
     if (isAnswered || !puzzle) return;
@@ -72,21 +82,38 @@ export default function InductiveGame() {
     setIsAnswered(true);
     if (isRight) setCorrect((c) => c + 1);
     else setWrong((w) => w + 1);
-    setTimeout(() => setLevel((l) => l + 1), 1800);
+    setTimeout(advanceToNext, 1800);
+  };
+
+  const handleSetup = (category: string, count: number) => {
+    const lvls = generateLevels(category, count);
+    setLevels(lvls);
+    setCurrentIndex(0);
+    setCorrect(0);
+    setWrong(0);
+    setPhase("playing");
   };
 
   const resetGame = () => {
-    setLevel(1);
+    setPhase("setup");
+    setLevels([]);
+    setCurrentIndex(0);
     setCorrect(0);
     setWrong(0);
-    setSessionTime(SESSION_TIME);
-    setGameStatus("playing");
     setIsScoreSaved(false);
   };
 
+  if (phase === "setup") {
+    return (
+      <Container>
+        <QuestionSetup gameName="Inductive Challenge" categories={Object.keys(CATEGORIES)} onStart={handleSetup} />
+      </Container>
+    );
+  }
+
   return (
     <Container>
-      <GamePage title="Inductive Challenge" level={level} timer={formatTime(sessionTime)}>
+      <GamePage title="Inductive Challenge" level={levels[currentIndex] || 1} timer={formatTime(TIME_PER_QUESTION)}>
         <InductiveChallengeUI
           puzzle={puzzle}
           isAnswered={isAnswered}
@@ -94,11 +121,11 @@ export default function InductiveGame() {
           selected={selected}
           handleSelect={handleSelect}
           timeLeft={timeLeft}
-          gameStatus={gameStatus}
+          gameStatus={phase === "results" ? "results" : "playing"}
           correct={correct}
           wrong={wrong}
           resetGame={resetGame}
-          level={level}
+          level={levels[currentIndex] || 1}
         />
       </GamePage>
     </Container>

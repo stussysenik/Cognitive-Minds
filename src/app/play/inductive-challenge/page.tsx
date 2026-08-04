@@ -3,14 +3,14 @@ import { siteConfig } from "@/config/site";
 import InductiveGame from "./InductiveGame";
 
 export const metadata: Metadata = {
-  title: "Inductive Challenge | Visual Pattern Reasoning | Blync Cognitive Games",
+  title: "Inductive Challenge | Visual Pattern Reasoning | Cognitive Minds",
   description:
     "Practice inductive reasoning for Capgemini & Cognizant placement tests. Find which figures follow the same rule — pattern recognition under time pressure.",
   alternates: {
     canonical: `${siteConfig.url}/play/inductive-challenge`,
   },
   openGraph: {
-    title: "Inductive Challenge | Blync Cognitive Games",
+    title: "Inductive Challenge | Cognitive Minds",
     description:
       "Visual reasoning game for Capgemini placement prep. Find pairs of figures that follow the same pattern rule.",
     url: `${siteConfig.url}/play/inductive-challenge`,
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: "Inductive Challenge — Blync Cognitive Games",
+        alt: "Inductive Challenge — Cognitive Minds",
       },
     ],
   },

@@ -3,7 +3,7 @@ import { DigitChallengeRules } from "@/data/rules";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Digit Challenge Practice Free 2026 — Capgemini Test Prep | Blync",
+  title: "Digit Challenge Practice Free 2026 — Capgemini Test Prep | Cognitive Minds",
   description: "Master Digit Challenge for Capgemini cognitive test. Free practice, expert tips & winning strategies. 1,000+ students passed. Start practicing digit sequences now!",
   keywords: [
     "digit challenge",

@@ -1,110 +1,132 @@
 <div align="center">
-  <img src="public/og-logo.png" alt="Blync Cognitive Games Logo" width="200" height="auto" />
-  <h1>Blync – Cognitive Games Platform</h1>
+  <img src="public/og-logo.png" alt="Cognitive Minds Logo" width="200" height="auto" />
+  <h1>Cognitive Minds</h1>
   <p>
-    <strong>A high-performance web platform for practicing cognitive ability tests used in placement assessments by top-tier tech companies like Capgemini and Cognizant.</strong>
+    <strong>Free, browser-based cognitive aptitude games inspired by real placement assessments.</strong>
   </p>
 
   <p>
-    <a href="https://www.cognitivegames.me" target="_blank">View Live Demo</a> ·
-    <a href="https://github.com/blyncgames/BlyncWeb/issues">Report a Bug</a> ·
-    <a href="https://github.com/blyncgames/BlyncWeb/issues">Request Feature</a>
+    <a href="https://www.cognitivegames.me" target="_blank">View Live Demo</a>
   </p>
 
   <p>
     <a href="https://nextjs.org"><img src="https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js" /></a>
+    <a href="https://react.dev"><img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=white" alt="React" /></a>
     <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" /></a>
     <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" /></a>
-    <a href="https://supabase.com"><img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" /></a>
-    <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge" alt="License: MIT" /></a>
+    <a href="https://www.framer.com/motion"><img src="https://img.shields.io/badge/Framer_Motion-12-0055FF?style=for-the-badge&logo=framer&logoColor=white" alt="Framer Motion" /></a>
   </p>
 </div>
 
-<hr />
+---
 
-## • Features
+## Overview
 
-- ▪ **Interactive Cognitive Games** – Train your brain with memory, pattern recognition, and logical reasoning challenges exactly like the real exams.
-- ▪ **Placement-Focused Curriculum** – Practice authentic assessment patterns: Switch Challenge, Grid Challenge, Digit Challenge, Motion Challenge, Spacio Challenge, and more.
-- ▪ **Progress & Leaderboards** – Monitor your improvement with global leaderboards and detailed performance analytics.
-- ▪ **Comprehensive Guides** – Access in-depth tutorials, rules, mock tests, and strategies for optimal test preparation.
-- ▪ **AI-Powered Insights** – Leveraging Google Gemini for intelligent feedback and dynamic content generation.
-- ▪ **Lightning Fast** – Built on Next.js 16 with Turbopack, optimized for instant interactions and zero-layout shift.
-- ▪ **No Auth Needed** – Fully anonymous, no signup required.
+**Cognitive Minds** is a high-performance web platform for practicing the cognitive ability
+games used in campus placement assessments at companies like **Capgemini** and **Cognizant**.
 
-## • Active Technical Stack
+No signup, no download — every game runs directly in the browser with instant scoring,
+timed sessions, and full rule guides.
 
-| Category | Technology | Description |
-|---|---|---|
-| **Framework** | Next.js 16 (App Router) | React framework for SSR/SSG and optimized routing. |
-| **Language** | TypeScript | Fully typed codebase for maximum reliability. |
-| **Styling** | Tailwind CSS 4 + shadcn/ui | Utility-first CSS and unstyled accessible components. |
-| **Animation** | Framer Motion | Fluid, physics-based UI animations. |
-| **Auth** | None | Fully anonymous — no accounts, no login required. |
-| **Database** | PostgreSQL + Supabase | Scalable relational database. |
-| **ORM** | Prisma | Type-safe database client and migrations. |
-| **AI Integration**| Google Gemini | Core AI engine for dynamic capabilities. |
+## Games
 
-## • Quick Start
+| Game | What it trains |
+|---|---|
+| **Switch Challenge** | Cognitive flexibility — match symbols through changing operators |
+| **Digit Challenge** | Numerical reasoning — build answers from a set of digits |
+| **Motion Challenge** | Pattern tracking — follow moving objects and recall positions |
+| **Grid Challenge** | Spatial awareness — symmetry, memory, and blink sequences |
+| **Inductive Challenge** | Abstract reasoning — spot the odd figure out in a sequence |
+| **Deductive Challenge** | Logical reasoning — solve symbol-based logic grids |
 
-Get the project running locally in under 2 minutes:
+Each game ships with:
 
-### 1. Clone the repository
+- A **setup phase** (choose difficulty & question count)
+- Timed, exam-style rounds
+- Instant feedback and an end-of-run results card
+- A dedicated **rules guide** page explaining how to play
+
+## Tech Stack
+
+| Category | Technology |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19 |
+| Language | TypeScript 5 (strict) |
+| Styling | Tailwind CSS 4 + shadcn/ui |
+| Animation | Framer Motion 12 |
+| Fonts | Instrument Serif, Inter (Google Fonts) + self-hosted game fonts |
+| Package manager | npm |
+
+## Getting Started
+
+### 1. Install dependencies
+
 ```bash
-git clone https://github.com/blyncgames/BlyncWeb.git
-cd BlyncWeb
+npm install
 ```
 
-### 2. Install dependencies
+### 2. Run the development server
+
 ```bash
-pnpm install
+npm run dev
 ```
 
-### 3. Configure environment variables
-```bash
-cp .env.example .env
-```
-> **Note:** You will need to populate `.env` with your Supabase credentials and Gemini API key.
+Open [http://localhost:3000](http://localhost:3000).
 
-### 4. Setup the database
-```bash
-npx prisma generate
-npx prisma db push
-```
+No environment variables are required — the project has no database, auth, or external API
+dependencies for gameplay.
 
-### 5. Start the development server
-```bash
-pnpm dev
-```
-Your application will be running at [http://localhost:3000](http://localhost:3000).
+## Scripts
 
-## • Architecture Overview
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm start` | Run the production build |
+| `npm run lint` | Run ESLint |
 
-The project follows a modern **feature-based architecture** combined with Next.js App Router conventions:
+## Project Structure
 
 ```text
 src/
-├── app/                  # Next.js routing, layouts, pages, and API endpoints
-├── components/           # UI layer: shadcn/ui primitives, feature components, game engines
-├── features/             # Domain logic (auth, leaderboard, scoring, polls, admin)
-├── config/               # Centralized configuration (SEO, navigation, site data)
-├── lib/                  # Core infrastructure (Prisma, auth setup, shared utils)
-├── content/              # Static content for blogs, rules, and guides
+├── app/                  # Next.js App Router — routes & layouts
+│   ├── (root)/           # Cinematic dashboard homepage
+│   ├── games/            # SEO game listing pages
+│   ├── play/             # Interactive game pages (one per game)
+│   ├── rules/            # "How to play" guide pages
+│   └── ...               # layout, robots, sitemap, metadata
+├── components/
+│   ├── common/           # Header, Footer, GamePage, QuestionSetup, etc.
+│   ├── games/            # Game UI components (one per game type)
+│   ├── ui/               # shadcn/ui primitives
+│   └── seo/              # JSON-LD structured data
+├── config/               # Site config, game metadata
+├── data/                 # Static data (game cards, rules)
+├── features/             # Domain logic & question generators per game
+├── lib/                  # Shared utilities & hooks
 └── types/                # Global TypeScript definitions
 ```
 
-## • Contributing
+## Architecture Highlights
 
-We welcome contributions from the community! Whether it's reporting a bug, suggesting a feature, or writing code, your help is appreciated.
+- **Static-first**: All pages are statically generated (SSG) for fast loads and great SEO.
+- **Procedural question generation**: Question banks are generated algorithmically with
+  validated unique solutions — no hardcoded question lists.
+- **No backend**: Scoring is computed client-side; the app runs fully standalone.
+- **PWA-ready**: Includes `manifest.json` and a service worker for install + offline caching.
 
-Please read our [Contributing Guidelines](CONTRIBUTING.md) to get started on how to submit Pull Requests.
+## Roadmap
 
-## • License
+- [ ] Additional difficulty tiers for each game
+- [ ] Session history / progress tracking (local storage)
+- [ ] More guide content on each rules page
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+## License
+
+This project is licensed under the MIT License.
 
 ---
 
 <div align="center">
-  <p>Built with ♥ for placement seekers everywhere</p>
+  <p>Built for sharper minds.</p>
 </div>

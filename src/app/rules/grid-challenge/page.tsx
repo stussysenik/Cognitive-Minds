@@ -3,7 +3,7 @@ import { gridChallengeRules } from "@/data/rules";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Grid Challenge Practice Free 2026 — Capgemini Game Guide | Blync",
+  title: "Grid Challenge Practice Free 2026 — Capgemini Game Guide | Cognitive Minds",
   description: "Practice Grid Challenge for Capgemini placement. Free unlimited attempts, spatial reasoning tips & complete strategy guide. 1,000+ students improved. Start now!",
   keywords: [
     "grid challenge",

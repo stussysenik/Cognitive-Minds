@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     canonical: `${siteConfig.url}/play/motion-challenge`,
   },
   openGraph: {
-    title: "Motion Challenge | Blync Cognitive Games",
+    title: "Motion Challenge | Cognitive Minds",
     description:
       "Practice Motion Challenge for Capgemini placement tests. Pattern movement puzzles with 4-minute timed sessions.",
     url: `${siteConfig.url}/play/motion-challenge`,
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: "Motion Challenge — Blync Cognitive Games",
+        alt: "Motion Challenge — Cognitive Minds",
       },
     ],
   },

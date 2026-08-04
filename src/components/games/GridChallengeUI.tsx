@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, XCircle, Heart, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import ResultCard from '@/components/common/Result';
-import { useRouter } from 'next/navigation';
 import type { GridDot, SymmetryChallenge } from '@/features/grid-challenge/gameLogic';
 import { useGridSounds } from '@/features/grid-challenge/useGridSounds';
 
@@ -18,7 +17,6 @@ interface Props {
   score: number;
   // Dot field
   dots: GridDot[];
-  memoryDotIds: number[];
   blinkDotId: number | null;
   currentDotIndex: number;
   dotsToRemember: number;
@@ -45,7 +43,6 @@ interface Props {
 // ── Dot Field ────────────────────────────────────────────────────────────────
 function DotField({
   dots,
-  memoryDotIds,
   blinkDotId,
   recallClicks,
   phase,
@@ -53,7 +50,6 @@ function DotField({
   shake,
 }: {
   dots: GridDot[];
-  memoryDotIds: number[];
   blinkDotId: number | null;
   recallClicks: number[];
   phase: GridPhase;
@@ -158,7 +154,6 @@ export default function GridChallengeUI({
   lives,
   score,
   dots,
-  memoryDotIds,
   blinkDotId,
   currentDotIndex,
   dotsToRemember,
@@ -177,7 +172,6 @@ export default function GridChallengeUI({
   onDotClick,
   onReset,
 }: Props) {
-  const router = useRouter();
   const { play } = useGridSounds();
   const symTotal = symCorrect + symWrong;
   const symAccuracy = symTotal > 0 ? Math.round((symCorrect / symTotal) * 100) : 0;
@@ -297,7 +291,6 @@ export default function GridChallengeUI({
           wrong={symWrong}
           score={score}
           resetGame={onReset}
-          onCheckRank={() => router.push('/leaderboard')}
         />
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-border/40 bg-muted/20 p-4 text-center">
@@ -353,7 +346,6 @@ export default function GridChallengeUI({
         </div>
         <DotField
           dots={dots}
-          memoryDotIds={memoryDotIds}
           blinkDotId={blinkDotId}
           recallClicks={[]}
           phase={phase}
@@ -361,7 +353,7 @@ export default function GridChallengeUI({
           shake={false}
         />
         <p className="text-center text-xs text-muted-foreground">
-          Watch the glowing dot — you'll need to click it in order later
+          Watch the glowing dot — you&apos;ll need to click it in order later
         </p>
       </div>
     );
@@ -495,7 +487,6 @@ export default function GridChallengeUI({
 
         <DotField
           dots={dots}
-          memoryDotIds={memoryDotIds}
           blinkDotId={null}
           recallClicks={recallClicks}
           phase={phase}

@@ -105,12 +105,14 @@ const ResultCard: React.FC<ResultCardProps> = ({
             Try Again
           </Button>
 
-          <Button
-            onClick={onCheckRank}
-            className="px-8 py-3 text-base font-medium rounded-lg"
-          >
-            Check Your Rank
-          </Button>
+          {onCheckRank && (
+            <Button
+              onClick={onCheckRank}
+              className="px-8 py-3 text-base font-medium rounded-lg"
+            >
+              Check Your Rank
+            </Button>
+          )}
         </div>
       </div>
     </div>

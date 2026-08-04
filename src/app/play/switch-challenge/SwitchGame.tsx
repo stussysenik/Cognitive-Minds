@@ -5,14 +5,27 @@ import { generateSwitchPuzzle, checkSwitchAnswer, SwitchPuzzle } from "@/feature
 import Container from "@/components/common/Container";
 import GamePage from "@/components/common/GamePage";
 import SwitchChallengeUI from "@/components/games/SwitchChallengeUI";
+import QuestionSetup from "@/components/common/QuestionSetup";
 import { formatTime } from "@/lib/gameUtils";
 import { saveScore } from "@/features/scoring/actions";
 
 const TIME_PER_QUESTION = 20;
-const SESSION_TIME = 180;
+
+const CATEGORIES: Record<string, { min: number; max: number }> = {
+  Beginner: { min: 1, max: 3 },
+  Intermediate: { min: 4, max: 7 },
+  Advanced: { min: 8, max: 12 },
+};
+
+function generateLevels(category: string, count: number): number[] {
+  const { min, max } = CATEGORIES[category];
+  return Array.from({ length: count }, () => Math.floor(Math.random() * (max - min + 1)) + min);
+}
 
 export default function SwitchGame() {
-  const [level, setLevel] = useState(1);
+  const [phase, setPhase] = useState<"setup" | "playing" | "results">("setup");
+  const [levels, setLevels] = useState<number[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [wrong, setWrong] = useState(0);
   const [puzzle, setPuzzle] = useState<SwitchPuzzle | null>(null);
@@ -20,47 +33,48 @@ export default function SwitchGame() {
   const [isAnswered, setIsAnswered] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [timeLeft, setTimeLeft] = useState(TIME_PER_QUESTION);
-  const [sessionTime, setSessionTime] = useState(SESSION_TIME);
-  const [gameStatus, setGameStatus] = useState<"playing" | "results">("playing");
   const [isScoreSaved, setIsScoreSaved] = useState(false);
 
   useEffect(() => {
-    if (gameStatus === "results" && !isScoreSaved) {
+    if (phase === "results" && !isScoreSaved) {
       saveScore("switch-challenge", correct);
       setIsScoreSaved(true);
     }
-  }, [gameStatus, correct, isScoreSaved]);
+  }, [phase, correct, isScoreSaved]);
 
   useEffect(() => {
-    setPuzzle(generateSwitchPuzzle(level));
+    if (phase !== "playing" || !levels.length) return;
+    setPuzzle(generateSwitchPuzzle(levels[currentIndex]));
     setSelected(null);
     setIsAnswered(false);
     setIsCorrect(null);
     setTimeLeft(TIME_PER_QUESTION);
-  }, [level]);
+  }, [currentIndex, levels, phase]);
 
   useEffect(() => {
-    if (gameStatus !== "playing" || isAnswered) return;
+    if (phase !== "playing" || isAnswered) return;
     if (timeLeft <= 0) {
-      setIsAnswered(true);
-      setIsCorrect(false);
-      setWrong((w) => w + 1);
-      setTimeout(() => setLevel((l) => l + 1), 1200);
+      handleTimeout();
       return;
     }
     const t = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
     return () => clearTimeout(t);
-  }, [timeLeft, isAnswered, gameStatus]);
+  }, [timeLeft, isAnswered, phase]);
 
-  useEffect(() => {
-    if (gameStatus !== "playing") return;
-    if (sessionTime <= 0) {
-      setGameStatus("results");
-      return;
+  const advanceToNext = () => {
+    if (currentIndex + 1 >= levels.length) {
+      setPhase("results");
+    } else {
+      setCurrentIndex((i) => i + 1);
     }
-    const t = setTimeout(() => setSessionTime((t) => t - 1), 1000);
-    return () => clearTimeout(t);
-  }, [sessionTime, gameStatus]);
+  };
+
+  const handleTimeout = () => {
+    setIsAnswered(true);
+    setIsCorrect(false);
+    setWrong((w) => w + 1);
+    setTimeout(advanceToNext, 1200);
+  };
 
   const handleSelect = (op: string) => {
     if (isAnswered || !puzzle) return;
@@ -70,21 +84,38 @@ export default function SwitchGame() {
     setIsAnswered(true);
     if (correctAns) setCorrect((c) => c + 1);
     else setWrong((w) => w + 1);
-    setTimeout(() => setLevel((l) => l + 1), 1200);
+    setTimeout(advanceToNext, 1200);
+  };
+
+  const handleSetup = (category: string, count: number) => {
+    const lvls = generateLevels(category, count);
+    setLevels(lvls);
+    setCurrentIndex(0);
+    setCorrect(0);
+    setWrong(0);
+    setPhase("playing");
   };
 
   const resetGame = () => {
-    setLevel(1);
+    setPhase("setup");
+    setLevels([]);
+    setCurrentIndex(0);
     setCorrect(0);
     setWrong(0);
-    setSessionTime(SESSION_TIME);
-    setGameStatus("playing");
     setIsScoreSaved(false);
   };
 
+  if (phase === "setup") {
+    return (
+      <Container>
+        <QuestionSetup gameName="Switch Challenge" categories={Object.keys(CATEGORIES)} onStart={handleSetup} />
+      </Container>
+    );
+  }
+
   return (
     <Container>
-      <GamePage title="Switch Operator Challenge" level={level} timer={formatTime(sessionTime)}>
+      <GamePage title="Switch Operator Challenge" level={levels[currentIndex] || 1} timer={formatTime(TIME_PER_QUESTION)}>
         <SwitchChallengeUI
           puzzle={puzzle}
           isAnswered={isAnswered}
@@ -92,7 +123,7 @@ export default function SwitchGame() {
           selected={selected}
           handleSelect={handleSelect}
           timeLeft={timeLeft}
-          gameStatus={gameStatus}
+          gameStatus={phase === "results" ? "results" : "playing"}
           correct={correct}
           wrong={wrong}
           resetGame={resetGame}

@@ -3,7 +3,7 @@ import { motionChallengeRules } from "@/data/rules";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Motion Challenge Practice Free 2026 — Capgemini Game Guide | Blync",
+  title: "Motion Challenge Practice Free 2026 — Capgemini Game Guide | Cognitive Minds",
   description: "Master Motion Challenge for Capgemini cognitive test. Free practice, motion pattern tips & complete strategy guide. Top-ranked resource. Start practicing now!",
   keywords: [
     "motion challenge",
